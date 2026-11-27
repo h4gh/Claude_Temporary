@@ -27,7 +27,7 @@ const IN = px => px / 72;
     const boxes = [], texts = [], polys = [], wires = [], squares = [];
     for (const el of root.querySelectorAll('*')) {
       if (el.closest('svg')) {
-        if (el.tagName === 'polygon') polys.push({ ...R(el.closest('svg').getBoundingClientRect()), stroke: hex(getComputedStyle(el).stroke) || '0E2841', sw: parseFloat(el.getAttribute('stroke-width')) || 1.5 });
+        if (el.tagName === 'polygon') polys.push({ ...R(el.closest('svg').getBoundingClientRect()), pts: el.getAttribute('points').trim().split(/\s+/).length, stroke: hex(getComputedStyle(el).stroke) || '0E2841', sw: parseFloat(el.getAttribute('stroke-width')) || 1.5 });
         if (el.tagName === 'path' && el.closest('svg.wires') && el.parentNode.tagName === 'svg')
           wires.push({ d: el.getAttribute('d'), color: el.getAttribute('stroke').replace('#','').toUpperCase(), w: +el.getAttribute('stroke-width') });
         continue;
@@ -35,7 +35,7 @@ const IN = px => px / 72;
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
       if (!r.width || !r.height) continue;
       const side = s => ({ w: parseFloat(cs[`border${s}Width`]), c: hex(cs[`border${s}Color`]), st: cs[`border${s}Style`] });
-      boxes.push({ ...R(r), bg: hex(cs.backgroundColor), radius: cs.borderRadius,
+      boxes.push({ ...R(r), bg: hex(cs.backgroundColor), radius: parseFloat(cs.borderTopLeftRadius) || 0, rBottom: parseFloat(cs.borderBottomLeftRadius) || 0,
         t: side('Top'), r: side('Right'), b: side('Bottom'), l: side('Left') });
       if (el.matches('.record span')) squares.push({ x: r.left - C.left, y: r.top - C.top + r.height / 2 - 6.5 });
       for (const n of el.childNodes) {
@@ -67,11 +67,17 @@ const IN = px => px / 72;
     const visible = sides.filter(x => x.w > 0 && x.c && x.st !== 'none');
     const thin = visible.length ? Math.min(...visible.map(x => x.w)) : 0;
     const uniform = visible.length === 4;
-    const round = b.radius === '50%' || parseFloat(b.radius) >= b.h / 2;
+    const rad = Math.min(b.radius, b.h / 2, b.w / 2);
+    const circle = rad >= b.h / 2 - 0.5 && Math.abs(b.w - b.h) < 2;
     if (b.bg || uniform) {
       const line = uniform ? { color: b.t.c, width: thin, dashType: b.t.st === 'dashed' ? 'dash' : 'solid' } : { type: 'none' };
-      s.addShape(round ? S.ellipse : S.rect, { x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h),
+      const shape = circle ? S.ellipse : rad > 0 ? S.roundRect : S.rect;
+      const geo = { x: IN(b.x), y: IN(b.y), w: IN(b.w), h: IN(b.h) };
+      s.addShape(shape, { ...geo, ...(shape === S.roundRect ? { rectRadius: IN(rad) } : {}),
         fill: b.bg ? { color: b.bg } : { type: 'none' }, line });
+      // Top-only rounding (e.g. panel headers): square off the bottom corners.
+      if (rad > 0 && !b.rBottom && !uniform && b.bg)
+        s.addShape(S.rect, { x: IN(b.x), y: IN(b.y + rad), w: IN(b.w), h: IN(b.h - rad), fill: { color: b.bg }, line: { type: 'none' } });
     }
     const bar = (cond, o, c) => cond && s.addShape(S.rect, { ...o, fill: { color: c }, line: { type: 'none' } });
     const extra = x => x.w > 0 && x.c && x.st !== 'none' && (!uniform || x.w > thin);
@@ -83,7 +89,7 @@ const IN = px => px / 72;
   for (const q of data.squares)
     s.addShape(S.rect, { x: IN(q.x), y: IN(q.y), w: IN(13), h: IN(13), fill: { color: 'FFFFFF' }, line: { color: '0E2841', width: 1.1 } });
   for (const p of data.polys)
-    s.addShape(S.diamond, { x: IN(p.x), y: IN(p.y), w: IN(p.w), h: IN(p.h), fill: { color: 'FFFFFF' }, line: { color: p.stroke, width: p.sw } });
+    s.addShape(p.pts === 6 ? S.hexagon : S.diamond, { x: IN(p.x), y: IN(p.y), w: IN(p.w), h: IN(p.h), fill: { color: 'FFFFFF' }, line: { color: p.stroke, width: p.sw } });
 
   // Connectors: split each orthogonal SVG path into straight segments, arrowhead on the last.
   for (const w of data.wires) {

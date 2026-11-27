@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BSA LWR Flowchart – Original + Claim</title>
+<style>
+  :root{
+    --navy:#1F3B66; --blue:#4A7BC0; --blue-bg:#E9F1FB; --muted:#555E6B;
+    --g:#1F7A4A; --g-line:#4FA672; --g-bg:#EEF7F1;
+    --o:#C98510; --o-line:#E0A640; --o-bg:#FFF7EA;
+    --r:#C8372D; --r-line:#E07A73; --r-bg:#FDEFEE;
+    --gray:#6B7280; --gray-line:#9CA3AF; --gray-bg:#F3F4F6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff;font-family:Arial,sans-serif;color:#1F2937}
+  #canvas{position:relative;width:1600px;height:1131px;background:#fff;padding:44px 64px 0}
+  header{display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-size:40px;font-weight:700;color:var(--navy)}
+  .sub{font-size:20px;color:var(--muted);margin-top:14px}
+  .badge{border:2px solid #4B5563;border-radius:24px;padding:10px 36px;font-size:15px;font-weight:700;color:#374151;margin-top:4px}
+
+  .row1{display:flex;align-items:center;gap:54px;margin-top:30px;height:100px}
+  .top{width:304px;height:90px;border:2.5px solid var(--blue);border-radius:8px;background:var(--blue-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .top b{font-size:18px;color:var(--navy)}
+  .top span{font-size:17px;color:#374151;margin-top:4px}
+  .diamond{position:relative;width:318px;height:132px;display:flex;align-items:center;justify-content:center;text-align:center;margin-left:auto}
+  .diamond svg{position:absolute;inset:0}
+  .diamond span{position:relative;font-size:18px;font-weight:700;color:var(--navy);line-height:1.3}
+
+  .paths{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:44px}
+  .panel{border:2px solid;border-radius:10px;height:426px;position:relative}
+  .panel-h{height:48px;border-radius:8px 8px 0 0;color:#fff;font-size:18px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center}
+  .yes{border-color:var(--g-line);background:var(--g-bg)} .yes .panel-h{background:var(--g)}
+  .no{border-color:var(--o-line);background:var(--o-bg)} .no .panel-h{background:var(--o)}
+  .step{position:absolute;width:284px;height:108px;background:#fff;border:2.5px solid;border-radius:8px;display:flex;align-items:center;gap:14px;padding:0 16px}
+  .yes .step{border-color:var(--g)} .no .step{border-color:var(--o)}
+  .num{flex:none;width:42px;height:42px;border-radius:50%;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .yes .num{background:var(--g)} .no .num{background:var(--o)}
+  .step p{font-size:16.5px;line-height:1.4;color:#1F2937}
+  .hex{position:absolute;left:24px;right:24px;height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:700;color:#1F2937}
+  .hex svg{position:absolute;inset:0}
+  .hex span{position:relative}
+
+  .result{margin-top:42px;height:58px;background:var(--navy);border-radius:10px;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:38px}
+  .out{border:2.5px solid;border-radius:8px;height:172px;display:flex;align-items:center;gap:26px;padding:0 24px}
+  .pill{flex:none;width:76px;height:40px;border-radius:20px;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .out h5{font-size:18px;font-weight:700}
+  .out .t{font-size:17px;font-weight:700;margin-top:4px}
+  .c{border-color:var(--r-line);background:var(--r-bg)} .c .pill{background:var(--r)} .c h5,.c .t{color:var(--r)}
+  .n{border-color:var(--gray-line);background:var(--gray-bg)} .n .pill{background:var(--gray)} .n h5{color:#374151} .n .t{color:#374151;font-weight:400}
+  .claim{margin-top:12px;background:#fff;border:1.5px solid var(--r-line);border-radius:6px;padding:9px 14px;width:560px}
+  .claim .lbl{font-size:13px;font-weight:700;color:var(--r);letter-spacing:.04em}
+  .claim .kv{display:flex;gap:10px;font-size:15.5px;margin-top:4px;color:#1F2937}
+  .claim .kv i{font-style:normal;color:var(--muted);width:100px;flex:none}
+  .claim .kv b{font-weight:700}
+  .record{margin-top:22px;height:44px;background:#EDF2F8;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;color:#374151}
+  .record b{color:#1F2937}
+  .wire-label{font-size:14px;font-weight:700;background:#fff;padding:0 4px}
+  .wl-y{color:var(--g)} .wl-n{color:var(--o)}
+</style>
+</head>
+<body>
+<div id="canvas">
+  <header>
+    <div><h1>BSA LWR Case Welding Area Investigation</h1><div class="sub">Dealer diagnostic and evidence-recording procedure</div></div>
+    <div class="badge">OSe EV • HV BATTERY (BSA)</div>
+  </header>
+
+  <div class="row1">
+    <div class="top" id="t1"><b>CUSTOMER COMPLAINT</b><span>Relevant symptoms</span></div>
+    <div class="top" id="t2"><b>READ &amp; RECORD</b><span>BMS DTCs + conditions</span></div>
+    <div class="top" id="t3"><b>SUSPECTED</b><span>BSA water ingress</span></div>
+    <div class="diamond" id="d1">
+      <svg viewBox="0 0 318 132" width="318" height="132"><polygon points="159,2 316,66 159,130 2,66" fill="#fff" stroke="#1F3B66" stroke-width="2.5"/></svg>
+      <span>BSA leak tester<br>available?</span>
+    </div>
+  </div>
+
+  <div class="paths">
+    <div class="panel yes" id="py">
+      <div class="panel-h">YES • DEDICATED BSA LEAK TESTER PATH</div>
+      <div class="step" id="y1" style="left:24px;top:110px"><span class="num">1</span><p>Apply soapy water to the LWR weld area</p></div>
+      <div class="step" id="y2" style="right:24px;top:110px"><span class="num">2</span><p>Perform BSA leak test with dedicated service tool</p></div>
+      <div class="hex" id="yh" style="top:310px"><svg viewBox="0 0 640 66" preserveAspectRatio="none" width="100%" height="100%"><polygon points="24,2 616,2 638,33 616,64 24,64 2,33" fill="#fff" stroke="#1F7A4A" stroke-width="2.5"/></svg><span>Observe the LWR welding area: do air bubbles form?</span></div>
+    </div>
+    <div class="panel no" id="pn">
+      <div class="panel-h">NO • ALTERNATIVE OPEN-BSA / AIR-GUN PATH</div>
+      <div class="step" id="s1" style="left:24px;top:72px"><span class="num">1</span><p>Open BSA</p></div>
+      <div class="step" id="s2" style="right:24px;top:72px"><span class="num">2</span><p>Inspect for moisture, corrosion, mold, contamination or staining</p></div>
+      <div class="step" id="s3" style="left:24px;top:206px"><span class="num">3</span><p>Apply soapy water to the LWR weld area</p></div>
+      <div class="step" id="s4" style="right:24px;top:206px"><span class="num">4</span><p>Apply compressed air around the BSA perimeter and observe weld</p></div>
+      <div class="hex" id="nh" style="top:340px"><svg viewBox="0 0 640 66" preserveAspectRatio="none" width="100%" height="100%"><polygon points="24,2 616,2 638,33 616,64 24,64 2,33" fill="#fff" stroke="#C98510" stroke-width="2.5"/></svg><span>Do air bubbles form at the LWR welding area?</span></div>
+    </div>
+  </div>
+
+  <div class="result" id="res"><b>COMMON RESULT:</b>Was leakage localized at the LWR welding area by bubble formation?</div>
+
+  <div class="outcomes">
+    <div class="out c" id="oc"><span class="pill">YES</span>
+      <div>
+        <h5>LEAKAGE AREA CONFIRMED</h5>
+        <div class="t">Proceed with standard warranty repair</div>
+        <div class="claim">
+          <div class="lbl">SUBMIT WARRANTY CLAIM WITH THIS CAUSAL PART:</div>
+          <div class="kv"><i>Part name:</i><b>PANEL ASSY-BATTERY PACK LWR CASE</b></div>
+          <div class="kv"><i>Part number:</i><b>375P1-DD000</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="out n" id="on"><span class="pill">NO</span>
+      <div><h5>LEAKAGE AREA NOT CONFIRMED</h5><div class="t">Continue diagnosis per standard warranty procedure</div></div>
+    </div>
+  </div>
+
+  <div class="record"><b>RECORD FOR BOTH OUTCOMES:</b>DTCs • complaint conditions • method used • exact location • photos / video</div>
+</div>
+<script src="connectors.js"></script>
+<script>
+  const b = '#1F3B66', g = '#1F7A4A', o = '#C98510';
+  link('#t1','#t2',{color:b,width:2.5}); link('#t2','#t3',{color:b,width:2.5}); link('#t3','#d1',{color:b,width:2.5});
+  link('#d1','#py',{from:'bottom',to:'top',color:b,width:2.5,midY:286,label:'YES',labelClass:'wl-y',labelAt:'end',dx:-24,dy:-26});
+  link('#d1','#pn',{from:'bottom',to:'top',color:b,width:2.5,midY:286,toF:.5,label:'NO',labelClass:'wl-n',labelAt:'end',dx:-22,dy:-26});
+  link('#y1','#y2',{color:g,width:2.5});
+  link('#y2','#yh',{from:'bottom',to:'top',color:g,width:2.5,straight:true});
+  link('#s1','#s2',{color:o,width:2.5});
+  link('#s2','#s3',{from:'bottom',to:'top',color:o,width:2.5});
+  link('#s3','#s4',{color:o,width:2.5});
+  link('#s4','#nh',{from:'bottom',to:'top',color:o,width:2.5,straight:true});
+  link('#py','#res',{from:'bottom',to:'top',color:g,width:2.5,straight:true});
+  link('#pn','#res',{from:'bottom',to:'top',color:o,width:2.5,straight:true});
+  link('#res','#oc',{from:'bottom',to:'top',color:'#C8372D',width:2.5,midY:845});
+  link('#res','#on',{from:'bottom',to:'top',color:'#6B7280',width:2.5,midY:845});
+</script>
+</body>
+</html>
